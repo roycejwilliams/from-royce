@@ -62,8 +62,6 @@ const CIRCLE_BASE = 0.85; // drawing a circle: a fixed part...
 const CIRCLE_PER_LETTER = 0.11; // ...plus a little for every letter
 const AFTER_WORD = 0.55; // a breath before looking for the next
 
-const pct = (cells: number) => `${(cells / SIZE) * 100}%`;
-const centre = ([r, c]: Cell) => ({ left: pct(c + 0.5), top: pct(r + 0.5) });
 
 // The circles are drawn in a board of UNIT-sized cells.
 const UNIT = 100;
@@ -105,6 +103,23 @@ function loopPath(w: Word, seed: number) {
 
 const LOOPS = WORDS.map((w, i) => loopPath(w, i + 1));
 
+// Each circle is its own small drawing, just bigger than its word. The pencil
+// texture is recomputed on every frame of the stroke, so the area it covers is
+// what the animation costs; one board-wide texture was too heavy for phones.
+const LOOP_MARGIN = 28;
+const LOOP_BOXES = WORDS.map((w) => {
+  const x = w.col * UNIT - LOOP_MARGIN;
+  const y = w.row * UNIT - LOOP_MARGIN;
+  const width = (w.down ? 1 : w.length) * UNIT + LOOP_MARGIN * 2;
+  const height = (w.down ? w.length : 1) * UNIT + LOOP_MARGIN * 2;
+  const share = (n: number) => `${(n / BOARD) * 100}%`;
+  return {
+    viewBox: `${x} ${y} ${width} ${height}`,
+    region: { x, y, width, height },
+    style: { left: share(x), top: share(y), width: share(width), height: share(height) },
+  };
+});
+
 function Intro() {
   const reduced = useReducedMotion();
   const rootRef = useRef<HTMLElement>(null);
@@ -118,7 +133,7 @@ function Intro() {
       const found = cells.filter((c) => c.dataset.found === "1");
       const noise = cells.filter((c) => c.dataset.found !== "1");
       const loops = gsap.utils.toArray<SVGPathElement>(".ws-capsule", root);
-      const board = root.querySelector<SVGSVGElement>(".ws-board");
+      const board = root.querySelector<HTMLElement>(".ws-board");
       const strikes = gsap.utils.toArray<HTMLElement>(".ws-strike", root);
       const labels = gsap.utils.toArray<HTMLElement>(".ws-word", root);
       const frame = gsap.utils.toArray<HTMLElement>(".ws-frame", root);
@@ -142,14 +157,18 @@ function Intro() {
       // The stroke keeps a true 1px at any board size, so its dash is measured in
       // screen pixels: path length in board units times the board's scale.
       const scale = (board?.getBoundingClientRect().width ?? BOARD) / BOARD;
+      // The pen moves by transform (no layout work per frame), in board pixels.
+      const cellPx = UNIT * scale;
+      const centre = ([r, c]: Cell) => ({ x: (c + 0.5) * cellPx, y: (r + 0.5) * cellPx });
       const lengths = loops.map((loop) => loop.getTotalLength());
       loops.forEach((loop, i) => {
         const dash = lengths[i] * scale + 2;
-        gsap.set(loop, { opacity: 1, strokeDasharray: dash, strokeDashoffset: dash });
+        // Hidden until its turn: an undrawn dash can still leave a speck at its start.
+        gsap.set(loop, { opacity: 0, strokeDasharray: dash, strokeDashoffset: dash });
       });
       gsap.set(strikes, { scaleX: 0 });
       gsap.set(frame, { opacity: 0 });
-      gsap.set(pen, { opacity: 0, scale: 0.4, ...centre([0, 0]) });
+      gsap.set(pen, { opacity: 0, scale: 0.4, ...centre([0, 0]), willChange: "transform, opacity" });
       if (count) count.textContent = "0";
 
       const tl = gsap.timeline();
@@ -205,7 +224,7 @@ function Intro() {
         const dash = total * scale + 2;
         const at = (progress: number) => {
           const point = loop.getPointAtLength(progress * total);
-          return { left: `${(point.x / BOARD) * 100}%`, top: `${(point.y / BOARD) * 100}%` };
+          return { x: point.x * scale, y: point.y * scale };
         };
         tl.to(pen, { ...at(0), duration: 0.3, ease: "sine.inOut" });
 
@@ -213,6 +232,7 @@ function Intro() {
         const draw = CIRCLE_BASE + CIRCLE_PER_LETTER * word.length;
         const stroke = { progress: 0 };
         tl.addLabel(`circle-${i}`);
+        tl.set(loop, { opacity: 1 }, `circle-${i}`);
         tl.to(
           stroke,
           {
@@ -244,6 +264,7 @@ function Intro() {
       // Fully drawn: drop the dash so the circles stay whole if the board resizes.
       tl.set(loops, { strokeDasharray: "none", strokeDashoffset: 0 });
       tl.set(cells, { willChange: "auto" });
+      tl.set(pen, { willChange: "auto" });
     },
     { dependencies: [reduced], revertOnUpdate: true, scope: rootRef },
   );
@@ -253,7 +274,7 @@ function Intro() {
       ref={rootRef}
       aria-label="Royce Williams: designer, engineer, dev, elusive, artist"
       className="relative w-full min-h-[calc(100svh-96px)] flex flex-col xl:px-24 px-6 pb-8 xl:pb-10"
-      style={{ ["--cell" as string]: "clamp(30px, min(9.2vw, 6.2svh), 64px)" }}
+      style={{ ["--cell" as string]: "clamp(26px, min(8vw, 6.2svh), 64px)" }}
     >
       {/* Board */}
       <div className="flex-1 flex items-center justify-center py-10">
@@ -302,40 +323,46 @@ function Intro() {
           </div>
 
           {/* Circles around found words, and the pen that draws them */}
-          <svg
-            className="ws-board absolute inset-0 w-full h-full pointer-events-none overflow-visible"
-            viewBox={`0 0 ${BOARD} ${BOARD}`}
-            fill="none"
-          >
-            {/* Pencil: the line is roughened slightly and broken up by paper grain. */}
-            <defs>
-              <filter id="ws-pencil" filterUnits="userSpaceOnUse" x={-40} y={-40} width={BOARD + 80} height={BOARD + 80}>
-                <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="warp" />
-                <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="rough" />
-                <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="8" result="grain" />
-                <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.9 0 0 0 1.62" result="tooth" />
-                <feComposite in="rough" in2="tooth" operator="in" />
-              </filter>
-            </defs>
-            <g filter="url(#ws-pencil)">
-            {LOOPS.map((d, i) => (
-              <path
-                key={WORDS[i].label}
-                className="ws-capsule"
-                d={d}
-                stroke={GRAPHITE}
-                strokeWidth={2.1}
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-                style={{
-                  strokeOpacity: hovered === null ? 0.82 : hovered === i ? 1 : 0.22,
-                  transition: "stroke-opacity 0.35s ease",
-                }}
-              />
-            ))}
-            </g>
-          </svg>
-          <span className="ws-pen absolute w-[6px] h-[6px] -ml-[3px] -mt-[3px] rounded-full bg-[#35302c] pointer-events-none opacity-0" />
+          <div className="ws-board absolute inset-0 pointer-events-none">
+            {LOOPS.map((d, i) => {
+              const box = LOOP_BOXES[i];
+              const filterId = `ws-pencil-${i}`;
+              return (
+                <svg
+                  key={WORDS[i].label}
+                  className="absolute overflow-visible [transform:translateZ(0)]"
+                  style={box.style}
+                  viewBox={box.viewBox}
+                  fill="none"
+                >
+                  {/* Pencil: the line is roughened slightly and broken up by paper grain. */}
+                  <defs>
+                    <filter id={filterId} filterUnits="userSpaceOnUse" {...box.region}>
+                      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="warp" />
+                      <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="rough" />
+                      <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="8" result="grain" />
+                      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.9 0 0 0 1.62" result="tooth" />
+                      <feComposite in="rough" in2="tooth" operator="in" />
+                    </filter>
+                  </defs>
+                  <path
+                    className="ws-capsule"
+                    d={d}
+                    filter={`url(#${filterId})`}
+                    stroke={GRAPHITE}
+                    strokeWidth={2.1}
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                    style={{
+                      strokeOpacity: hovered === null ? 0.82 : hovered === i ? 1 : 0.22,
+                      transition: "stroke-opacity 0.35s ease",
+                    }}
+                  />
+                </svg>
+              );
+            })}
+          </div>
+          <span className="ws-pen absolute left-0 top-0 w-[6px] h-[6px] -ml-[3px] -mt-[3px] rounded-full bg-[#35302c] pointer-events-none opacity-0" />
         </div>
       </div>
 
