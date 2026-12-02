@@ -40,7 +40,7 @@ export default function WorkDetailPage({ project, projects }: Props) {
         <meta name="description" content={project.descriptor} />
         <meta property="og:title" content={`${project.title} – From Royce`} />
         <meta property="og:description" content={project.descriptor} />
-        <meta property="og:image" content="https://from-royce.com/cover.png" />
+        <meta property="og:image" content="https://from-royce.com/social-preview.png" />
         <meta
           property="og:url"
           content={`https://from-royce.com/work/${project.slug}`}
@@ -49,7 +49,7 @@ export default function WorkDetailPage({ project, projects }: Props) {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={`${project.title} – From Royce`} />
         <meta name="twitter:description" content={project.descriptor} />
-        <meta name="twitter:image" content="https://from-royce.com/cover.png" />
+        <meta name="twitter:image" content="https://from-royce.com/social-preview.png" />
       </Head>
       <ProjectDetail key={project.slug} project={project} next={next} others={others} />
     </>

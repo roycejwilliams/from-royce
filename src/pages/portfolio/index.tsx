@@ -18,13 +18,13 @@ const Portfolio = () => {
         <meta name="description" content="Design and development work by Royce Williams." />
         <meta property="og:title" content="Portfolio – From Royce" />
         <meta property="og:description" content="Design and development work by Royce Williams." />
-        <meta property="og:image" content="https://from-royce.com/cover.png" />
+        <meta property="og:image" content="https://from-royce.com/social-preview.png" />
         <meta property="og:url" content="https://from-royce.com/portfolio" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Portfolio – From Royce" />
         <meta name="twitter:description" content="Design and development work by Royce Williams." />
-        <meta name="twitter:image" content="https://from-royce.com/cover.png" />
+        <meta name="twitter:image" content="https://from-royce.com/social-preview.png" />
       </Head>
       <div className="w-full bg-[#f0ebe5] overflow-x-hidden">
         <Intro />

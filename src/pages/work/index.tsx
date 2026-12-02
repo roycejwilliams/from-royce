@@ -32,7 +32,7 @@ const Work = ({ projects }: Props) => {
           property="og:description"
           content="Selected projects by Royce Williams: engineering and design treated as one practice."
         />
-        <meta property="og:image" content="https://from-royce.com/cover.png" />
+        <meta property="og:image" content="https://from-royce.com/social-preview.png" />
         <meta property="og:url" content="https://from-royce.com/work" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -41,7 +41,7 @@ const Work = ({ projects }: Props) => {
           name="twitter:description"
           content="Selected projects by Royce Williams: engineering and design treated as one practice."
         />
-        <meta name="twitter:image" content="https://from-royce.com/cover.png" />
+        <meta name="twitter:image" content="https://from-royce.com/social-preview.png" />
       </Head>
       <div className="w-full bg-[#f0ebe5] overflow-x-hidden">
         <WorkCatalogue projects={projects} />

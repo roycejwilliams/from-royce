@@ -57,7 +57,7 @@ export default function BlogSlugPage({ post, loadError }: Props) {
     slug: postSlug,
   } = post;
   const description = post_content.slice(0, 150).replace(/\n/g, " ");
-  const ogImage = "https://from-royce.com/cover.png";
+  const ogImage = "https://from-royce.com/social-preview.png";
   const url = `https://from-royce.com/blog/${postSlug}`;
 
   return (

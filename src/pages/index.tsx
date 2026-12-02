@@ -19,7 +19,7 @@ const Splash = () => {
           property="og:description"
           content="Design and visual thinking by Royce Williams."
         />
-        <meta property="og:image" content="https://from-royce.com/cover.png" />
+        <meta property="og:image" content="https://from-royce.com/social-preview.png" />
         <meta property="og:url" content="https://from-royce.com" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -28,7 +28,7 @@ const Splash = () => {
           name="twitter:description"
           content="Design and visual thinking by Royce Williams."
         />
-        <meta name="twitter:image" content="https://from-royce.com/cover.png" />
+        <meta name="twitter:image" content="https://from-royce.com/social-preview.png" />
       </Head>
 
       <section className="w-full h-[100dvh] bg-[#f0ebe5] overflow-hidden flex flex-col justify-center items-center relative">
