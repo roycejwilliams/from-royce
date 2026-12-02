@@ -11,7 +11,9 @@ Next.js Pages Router portfolio, Ethos blog and Work catalogue. Firebase Hosting 
 
 ## Development
 
-`npm run dev` runs the frontend. In another terminal, run the Express wrapper with `NODE_ENV=development node functions/index.js` (port5002). Supply a local database connection and schema first. Do not point tests or seed scripts at production. New Work records should be real owner content, not restored dummy entries.
+`npm run dev` runs the frontend. In another terminal, run the Express wrapper with `NODE_ENV=development node functions/index.js` (port5002). Supply a local database connection and schema first. Do not point tests or seed scripts at production.
+
+Server-rendered post and project pages read the public API at `DETAIL_API_ORIGIN` when it is set. Without it they use the production API only inside the deployed function (`K_SERVICE` set, not the emulator) and `http://localhost:5002` everywhere else, including a local `npm run build && npm start`. Detail pages return 503 if that local API is not running. New Work records should be real owner content, not restored dummy entries.
 
 ## Checks
 

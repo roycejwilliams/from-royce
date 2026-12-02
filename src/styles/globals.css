@@ -224,11 +224,21 @@ body {
 /* ============================================================
    SCROLL REVEAL (IntersectionObserver-driven)
    ============================================================ */
+/* Hidden only once JS has marked what was already on screen (html.reveal-ready),
+   so content is visible before JavaScript runs and nothing above the fold flashes. */
 .reveal {
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+html.reveal-ready .reveal:not(.is-inview) {
   opacity: 0;
   transform: translateY(2rem);
-  transition: opacity 0.7s ease, transform 0.7s ease;
   will-change: opacity, transform;
+}
+
+/* GSAP hides the portfolio intro letters; keep them hidden until it does. */
+html.js .scramble {
+  opacity: 0;
 }
 
 .reveal.is-inview {
@@ -239,10 +249,6 @@ body {
 /* ============================================================
    UTILITIES
    ============================================================ */
-.photo {
-  will-change: transform, opacity;
-}
-
 .menu {
   position: absolute;
   width: 0.5rem;
@@ -273,9 +279,4 @@ body {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .reveal, .route-transition, .show { opacity: 1 !important; transform: none !important; }
   .g { stroke-dashoffset: 0 !important; }
-  .photos { display: block !important; }
-  .photo { position: relative !important; top: auto !important; left: auto !important; transform: none !important; opacity: 1 !important; height: 85svh !important; min-height: 520px !important; }
-  .photo-visual { opacity: 1 !important; transform: none !important; }
-  .photo-caption { display: block !important; }
-  .photo-desktop-overlay { display: none !important; }
 }

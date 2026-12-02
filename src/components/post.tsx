@@ -2,7 +2,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { usePosts } from "../hooks/api";
+import { usePosts, type BlogPost } from "../hooks/api";
 import { useReveal } from "../hooks/useReveal";
 
 function PostSkeleton() {
@@ -18,8 +18,13 @@ function PostSkeleton() {
   );
 }
 
-function Post() {
-  const { data, isPending, isError } = usePosts();
+// posts comes from getStaticProps; null means the build-time fetch failed, so
+// show the skeleton and load on the client instead.
+function Post({ posts }: { posts: BlogPost[] | null }) {
+  const fallback = usePosts(posts === null);
+  const data = posts ?? fallback.data;
+  const isPending = posts === null && fallback.isPending;
+  const isError = posts === null && fallback.isError;
   useReveal([data]);
 
   if (isError) {
@@ -30,7 +35,7 @@ function Post() {
     );
   }
 
-  if (isPending) {
+  if (isPending || !data) {
     return (
       <div className="xl:px-24 px-6 mt-12">
         <PostSkeleton />

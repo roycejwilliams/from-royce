@@ -22,4 +22,17 @@ async function requireOwner(req, res, next) {
   }
 }
 
-module.exports = { requireOwner };
+// For public reads that show more to the owner: true only with a valid owner
+// token, false for anyone else (never an error response).
+async function isOwner(req) {
+  const match = /^Bearer ([^\s]+)$/i.exec(req.get("authorization") || "");
+  if (!match) return false;
+  try {
+    const decoded = await getAuth().verifyIdToken(match[1], true);
+    return decoded.uid === OWNER_UID;
+  } catch {
+    return false;
+  }
+}
+
+module.exports = { requireOwner, isOwner };

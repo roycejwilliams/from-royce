@@ -1,17 +1,17 @@
-import { motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
+import styles from "./transition.module.css";
 
-const variants = {
-  initial: { opacity: 0, y: 12 },
-  enter: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] } },
-  exit: { opacity: 0, y: -8, transition: { duration: 0.25, ease: [0.25, 0.1, 0.25, 1] } },
-};
+// Route fade in CSS: the new page renders immediately (no exit wait) and fades up.
+// The first page a visitor lands on is never animated, so server HTML stays visible
+// before hydration and does not hold back LCP.
+export default function Transition({ routeKey, children }) {
+  const [state, setState] = useState({ routeKey, navigated: false });
+  if (state.routeKey !== routeKey) setState({ routeKey, navigated: true });
+  const navigated = state.navigated || state.routeKey !== routeKey;
 
-export default function Transition({ children }) {
-  const reduced = useReducedMotion();
-  if (reduced) return <div className="route-transition">{children}</div>;
   return (
-    <motion.div className="route-transition" variants={variants} initial="initial" animate="enter" exit="exit">
+    <div key={routeKey} className={`route-transition${navigated ? ` ${styles.enter}` : ""}`}>
       {children}
-    </motion.div>
+    </div>
   );
 }

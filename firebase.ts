@@ -1,9 +1,16 @@
 "use client"
-// Import the Firebase functions you need
-import { initializeApp, FirebaseApp, getApps, getApp } from "firebase/app";
-import { getAnalytics, Analytics } from "firebase/analytics";
+// Admin-only Firebase client. Only the sign-in/editor modules (/post, /work/new)
+// import this file, so public pages never download or initialize Firebase.
+import { initializeApp, getApps, getApp } from "firebase/app";
 import { getStorage, FirebaseStorage } from "firebase/storage";
-import { Auth, getAuth } from "firebase/auth";
+import {
+  Auth,
+  getAuth,
+  initializeAuth,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+} from "firebase/auth";
 
 // Firebase configuration
 const firebaseConfig = {
@@ -13,29 +20,25 @@ const firebaseConfig = {
   storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase
-let app: FirebaseApp;
 let auth: Auth | undefined;
 let storage: FirebaseStorage | undefined;
-let analytics: Analytics | undefined;
 
-if (typeof window !== 'undefined') {
-  if (!getApps().length) {
-    app = initializeApp(firebaseConfig);
-  } else {
-    app = getApp();
-  }
-
-  auth = getAuth(app);
+if (typeof window !== "undefined") {
+  const existing = getApps().length > 0;
+  const app = existing ? getApp() : initializeApp(firebaseConfig);
+  // Same persistence order getAuth() uses, but without the popup/redirect
+  // resolver: sign-in is email + password only, so the auth iframe and gapi
+  // loader are never needed. On a re-evaluation (dev hot reload) the app and
+  // its auth instance already exist, and getAuth returns that instance.
+  auth = existing
+    ? getAuth(app)
+    : initializeAuth(app, {
+        persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+      });
   storage = getStorage(app);
-  analytics = getAnalytics(app);
 }
 
-
-
-
 // Export Firebase services
-export { storage, analytics, auth };
+export { storage, auth };

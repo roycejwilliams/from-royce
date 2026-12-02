@@ -20,6 +20,11 @@ jobs:
       - run: npm ci --omit=dev
         working-directory: functions
       - run: npm test
+      # Same Hosting layout as production: hashed Next assets served as files.
+      - name: Serve Next static assets from Hosting
+        run: |
+          mkdir -p public/_next
+          cp -r .next/static public/_next/static
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}

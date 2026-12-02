@@ -4,7 +4,7 @@ import { storage } from "../../firebase";
 import { uploadImageForDraft } from "../lib/upload-image";
 import Upload from "./uploadImage";
 import Image from "next/image";
-import { useCreateWork } from "../hooks/work";
+import { useCreateWork } from "../hooks/admin";
 
 interface FileExtended extends File {
   url?: string;

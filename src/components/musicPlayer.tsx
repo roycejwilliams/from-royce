@@ -5,15 +5,17 @@ import { Play, Pause, SkipBack, SkipForward } from "lucide-react";
 import {
   type AppleMusicPlaylist,
 } from "@/lib/appleMusic";
-import playlistSnapshot from "@/lib/intuitionSnapshot.json";
-import { fetchPlaylist, PLAYLIST_ID } from "@/lib/appleMusic";
+// One snapshot file, shared with the Functions server's fallback.
+import playlistSnapshot from "../../functions/src/lib/playlistSnapshot.json";
+import { fetchPlaylist, playlistLabel, PLAYLIST_ID } from "@/lib/appleMusic";
 
 // Preserve the custom player; the server refreshes public playlist metadata and
 // falls back to a validated snapshot when Apple is temporarily unavailable.
 function MusicPlayer() {
   const [playlist, setPlaylist] = useState<AppleMusicPlaylist>(playlistSnapshot as AppleMusicPlaylist);
   const [snapshot, setSnapshot] = useState(true);
-  const [activeIndex, setActiveIndex] = useState(0);
+  // Track the selection by id so a refreshed playlist keeps the visitor's pick.
+  const [activeId, setActiveId] = useState(playlist.relationships.tracks.data[0]?.id);
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
@@ -23,14 +25,22 @@ function MusicPlayer() {
       if (!mounted) return;
       setPlaylist(result.playlist);
       setSnapshot(result.snapshot);
-      setActiveIndex(0);
     }).catch(() => { /* Keep the reviewed snapshot on network failure. */ });
     return () => { mounted = false; };
   }, []);
 
   const tracks = playlist.relationships.tracks.data;
+  // Falls back to the first track only if the picked one left the playlist.
+  const activeIndex = Math.max(0, tracks.findIndex((t) => t.id === activeId));
   const track = tracks[activeIndex];
   const previewUrl = track.attributes.previews[0]?.url;
+
+  // Swapping <audio src> mid-play stops playback without a 'pause' event, so
+  // reset the button whenever the preview actually changes.
+  useEffect(() => {
+    audioRef.current?.pause();
+    setIsPlaying(false);
+  }, [previewUrl]);
 
   const togglePlay = () => {
     const audio = audioRef.current;
@@ -47,7 +57,7 @@ function MusicPlayer() {
   const goTo = (i: number) => {
     audioRef.current?.pause();
     setIsPlaying(false);
-    setActiveIndex((i + tracks.length) % tracks.length);
+    setActiveId(tracks[(i + tracks.length) % tracks.length].id);
   };
 
   return (
@@ -67,7 +77,7 @@ function MusicPlayer() {
         <div className="relative w-56 h-56 rounded-2xl overflow-hidden shadow-xl">
           <Image
             src={playlist.attributes.artwork.url}
-            alt="Intuition playlist cover"
+            alt={`${playlist.attributes.name} playlist cover`}
             fill
             sizes="224px"
             className="object-cover"
@@ -117,8 +127,10 @@ function MusicPlayer() {
         <audio
           ref={audioRef}
           src={previewUrl}
+          preload="none"
           onEnded={() => setIsPlaying(false)}
           onPause={() => setIsPlaying(false)}
+          onEmptied={() => setIsPlaying(false)}
           onError={() => setIsPlaying(false)}
           className="hidden"
         />
@@ -132,7 +144,7 @@ function MusicPlayer() {
       <div className="mt-10 w-full">
         <div className="flex items-center justify-between mb-2 px-1">
           <span className="font-anonymous text-[7px] tracking-[0.25em] uppercase text-black/25">
-            {snapshot ? "Playlist snapshot · 29 Sep 2026" : "Intuition playlist"}
+            {playlistLabel(playlist, snapshot)}
           </span>
           <span className="font-anonymous text-[7px] tracking-[0.25em] uppercase text-black/30">
             {"<< scroll timeline >>"}

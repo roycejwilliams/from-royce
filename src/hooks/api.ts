@@ -1,13 +1,16 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getAllPosts, getPost, createPost } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { getAllPosts, getPost } from "@/lib/api";
 import type { BlogPost } from "@/types";
 
 export type { BlogPost };
 
-export const usePosts = () =>
+// The /blog page is statically generated with its rows; this client fetch only
+// runs when that build-time fetch failed (enabled = false otherwise).
+export const usePosts = (enabled = true) =>
   useQuery({
     queryKey: ["posts"],
     queryFn: getAllPosts,
+    enabled,
   });
 
 export const usePost = (slug: string) =>
@@ -16,13 +19,5 @@ export const usePost = (slug: string) =>
     queryFn: () => getPost(slug),
     enabled: !!slug,
   });
-
-export const useCreatePost = () => {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: createPost,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["posts"] }),
-  });
-};
 
 export { getAllPosts };

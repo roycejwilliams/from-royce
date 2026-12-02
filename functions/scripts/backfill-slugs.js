@@ -1,6 +1,6 @@
 require("dotenv").config({ path: require("path").resolve(__dirname, "../../.env.local") });
 const pool = require("../src/db/db");
-const { toSlug } = require("../src/lib/slug");
+const { toSlug, capSlug } = require("../src/lib/slug");
 
 async function main() {
   await pool.query("ALTER TABLE post ADD COLUMN IF NOT EXISTS slug VARCHAR(500)");
@@ -8,7 +8,7 @@ async function main() {
   const { rows } = await pool.query("SELECT post_id, post_title FROM post");
   for (const row of rows) {
     await pool.query("UPDATE post SET slug = $1 WHERE post_id = $2", [
-      toSlug(row.post_title),
+      capSlug(toSlug(row.post_title), 500),
       row.post_id,
     ]);
   }

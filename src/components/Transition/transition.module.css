@@ -1,0 +1,23 @@
+/* Same curve and timing as the old motion variant (0.4s, y 12px -> 0).
+   fill-mode backwards: no transform is left on the wrapper after the fade, so it
+   never becomes a containing block for fixed-position descendants. */
+.enter {
+  animation: route-enter 0.4s cubic-bezier(0.25, 0.1, 0.25, 1) backwards;
+}
+
+@keyframes route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation: none;
+  }
+}

@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../db/db");
 const { insertWithStableSlug, validateTitle } = require("../lib/slug");
+const { isOwner } = require("../middleware/requireOwner");
 
 router.post("/", async (req, res) => {
   try {
@@ -22,10 +23,13 @@ router.post("/", async (req, res) => {
 
 router.get("/", async (req, res) => {
   try {
+    // Private essays are listed only for the signed-in owner.
+    const owner = await isOwner(req);
     const result = await pool.query(
       `SELECT post_id, post_title, LEFT(post_content, 300) AS post_content,
-              post_image, post_date, post_time, slug
-       FROM post ORDER BY post_date DESC, post_time DESC`
+              post_image, post_date, post_time, slug, is_private
+       FROM post ${owner ? "" : "WHERE is_private = false"}
+       ORDER BY post_date DESC, post_time DESC`
     );
     res.json({
       totalPost: result.rows.length,
@@ -47,8 +51,12 @@ router.get("/slug/:slug", async (req, res) => {
       "SELECT * FROM post WHERE slug = $1 LIMIT 1",
       [slug]
     );
-    if (!result.rows[0]) return res.status(404).json({ message: "Post not found" });
-    res.json(result.rows[0]);
+    const row = result.rows[0];
+    // A private essay looks exactly like a missing one to everyone but the owner.
+    if (!row || (row.is_private && !(await isOwner(req)))) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+    res.json(row);
   } catch (err) {
     console.error("GET /api/posts/slug/:slug error:", err);
     res.status(500).send("Server error");
@@ -59,8 +67,11 @@ router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
     const post = await pool.query("SELECT * FROM post WHERE post_id = $1", [id]);
-    if (!post.rows[0]) return res.status(404).json({ message: "Post not found" });
-    res.json(post.rows[0]);
+    const row = post.rows[0];
+    if (!row || (row.is_private && !(await isOwner(req)))) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+    res.json(row);
   } catch (err) {
     console.error("GET /api/posts/:id error:", err);
     res.status(500).send("Server error");
@@ -80,6 +91,26 @@ router.put("/:id", async (req, res) => {
   } catch (err) {
     if (err.status === 400) return res.status(400).json({ message: err.message });
     console.error("PUT /api/posts/:id error:", err);
+    res.status(500).send("Server error");
+  }
+});
+
+// Owner only (index.js gates every write method on this router).
+router.patch("/:id/visibility", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isPrivate } = req.body || {};
+    if (typeof isPrivate !== "boolean") {
+      return res.status(400).json({ message: "isPrivate must be true or false" });
+    }
+    const result = await pool.query(
+      "UPDATE post SET is_private = $1 WHERE post_id = $2 RETURNING post_id, is_private",
+      [isPrivate, id]
+    );
+    if (!result.rows[0]) return res.status(404).json({ message: "Post not found" });
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("PATCH /api/posts/:id/visibility error:", err);
     res.status(500).send("Server error");
   }
 });

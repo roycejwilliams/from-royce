@@ -1,42 +1,11 @@
-import { useReducedMotion } from "../hooks/useReducedMotion";
 import Head from "next/head";
 import Image from "next/image";
-import { useRef } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
 import Link from "next/link";
+import styles from "../styles/splash.module.css";
 
+// The entrance runs in CSS (splash.module.css) from first paint, so the logo is
+// visible without JavaScript and does not wait for hydration.
 const Splash = () => {
-  const reduced = useReducedMotion();
-  const logoRef = useRef<HTMLAnchorElement>(null);
-  const promptRef = useRef<HTMLDivElement>(null);
-  const lineRef = useRef<HTMLDivElement>(null);
-
-  useGSAP(() => {
-    if (reduced) {
-      gsap.set([logoRef.current, promptRef.current, lineRef.current], { opacity: 1, scale: 1, y: 0 });
-      return;
-    }
-    const tl = gsap.timeline();
-    tl.fromTo(
-      logoRef.current,
-      { opacity: 0, scale: 0.92 },
-      { opacity: 1, scale: 1, duration: 1.6, ease: "power3.out" },
-    )
-      .fromTo(
-        lineRef.current,
-        { scaleX: 0, transformOrigin: "left center" },
-        { scaleX: 1, duration: 0.8, ease: "power2.out" },
-        "-=0.4",
-      )
-      .fromTo(
-        promptRef.current,
-        { opacity: 0, y: 6 },
-        { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" },
-        "-=0.4",
-      );
-  }, { dependencies: [reduced], revertOnUpdate: true });
-
   return (
     <>
       <Head>
@@ -127,10 +96,9 @@ const Splash = () => {
 
         {/* Logo: sits above SVG */}
         <Link
-          ref={logoRef}
           scroll={false}
           href="/portfolio"
-          className="relative z-10 opacity-0 hover:opacity-60 transition-opacity duration-300"
+          className={`relative z-10 hover:opacity-60 transition-opacity duration-300 ${styles.logo}`}
         >
           <Image
             src="/images/from-royce-white.png"
@@ -144,14 +112,9 @@ const Splash = () => {
 
         {/* Enter prompt */}
         <div
-          ref={promptRef}
-          className="absolute bottom-10 z-10 flex flex-col items-center gap-3 opacity-0"
+          className={`absolute bottom-10 z-10 flex flex-col items-center gap-3 ${styles.prompt}`}
         >
-          <div
-            ref={lineRef}
-            className="w-8 h-px bg-black/20"
-            style={{ transformOrigin: "left center" }}
-          />
+          <div className={`w-8 h-px bg-black/20 ${styles.line}`} />
           <Link
             scroll={false}
             href="/portfolio"

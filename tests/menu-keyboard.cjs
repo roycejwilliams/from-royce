@@ -33,6 +33,20 @@ const {chromium} = require('playwright');
  await page.keyboard.press('Tab');await page.evaluate(()=>window.dispatchEvent(new Event('scroll')));
  assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Ethos');
  await page.keyboard.press('Escape');
- console.log('menu focus entry/cycle/reverse/Escape/inert/return tests passed');
+ // Closing fades the open menu out instead of hiding it instantly.
+ const nav=page.locator('#mobile-navigation');
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('#mobile-navigation')).display==='none');
+ await open.click();
+ await page.waitForFunction(()=>{const s=getComputedStyle(document.querySelector('#mobile-navigation'));return s.display==='flex'&&s.opacity==='1';});
+ await page.getByRole('button',{name:'Close menu',exact:true}).click();
+ const midClose=await nav.evaluate(async e=>{await new Promise(r=>setTimeout(r,100));const s=getComputedStyle(e);return{display:s.display,opacity:Number(s.opacity)};});
+ assert.equal(midClose.display,'flex');assert(midClose.opacity>0&&midClose.opacity<1,`mid-close opacity ${midClose.opacity}`);
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('#mobile-navigation')).display==='none');
+ // A quick close then reopen must leave the menu open (no stale close callback).
+ await open.click();await page.waitForTimeout(150);
+ await page.getByRole('button',{name:'Close menu',exact:true}).click();await page.waitForTimeout(100);
+ await open.click();await page.waitForTimeout(700);
+ assert.deepEqual(await nav.evaluate(e=>{const s=getComputedStyle(e);return[s.display,s.opacity];}),['flex','1']);
+ console.log('menu focus entry/cycle/reverse/Escape/inert/return, close fade and quick reopen tests passed');
  await browser.close();
 })().catch(error=>{console.error(error);process.exit(1)});
