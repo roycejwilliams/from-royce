@@ -241,6 +241,12 @@ html.js .scramble {
   opacity: 0;
 }
 
+/* The circles around found words are traced by GSAP; hidden until it starts.
+   Without JavaScript they are simply shown. */
+html.js .ws-capsule {
+  opacity: 0;
+}
+
 .reveal.is-inview {
   opacity: 1 !important;
   transform: translateY(0) !important;
