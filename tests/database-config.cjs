@@ -12,4 +12,9 @@ for(const suffix of ['?sslmode=no-verify','?sslmode=disable','?sslmode=prefer','
 }
 assert.throws(()=>databaseConfig('invalid',true));assert.throws(()=>databaseConfig(undefined,true));
 assert.equal(databaseConfig(base,false).ssl,false);
-console.log('explicit certificate validation, override rejection, preserved binding parameter and sanitized configuration errors passed');
+// Idle connections outlive a quiet minute but close before Neon scales to zero (5 min); pool stays small.
+for(const config of [databaseConfig(base,true),databaseConfig(base,false)]){
+  assert(config.idleTimeoutMillis>=60000&&config.idleTimeoutMillis<300000);
+  assert(config.max>=1&&config.max<=10);
+}
+console.log('explicit certificate validation, override rejection, preserved binding parameter and sanitized configuration errors and pool sizing passed');

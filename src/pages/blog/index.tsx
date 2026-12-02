@@ -1,7 +1,24 @@
 import Head from "next/head";
 import Post from "../../components/post";
+import type { GetStaticProps } from "next";
+import { dropCapTightening } from "@/lib/typography";
+import type { BlogPost } from "../../types";
+import { loadPostList, LIST_REVALIDATE_SECONDS, LIST_RETRY_SECONDS } from "../../lib/server/list-data";
 
-function Blog() {
+type Props = { posts: BlogPost[] | null };
+
+export const getStaticProps: GetStaticProps<Props> = async () => {
+  try {
+    return { props: { posts: await loadPostList() }, revalidate: LIST_REVALIDATE_SECONDS };
+  } catch (error) {
+    // API unreachable (e.g. at build time): ship the page anyway, let the client
+    // load the list, and try regenerating again soon.
+    console.warn("post list: falling back to client fetch", error);
+    return { props: { posts: null }, revalidate: LIST_RETRY_SECONDS };
+  }
+};
+
+function Blog({ posts }: Props) {
   return (
     <>
       <Head>
@@ -28,8 +45,9 @@ function Blog() {
       </Head>
       <div className="w-full bg-[#f0ebe5] min-h-[100svh] overflow-x-hidden">
         <section aria-labelledby="posts-heading">
-          <header className="xl:px-24 px-6 pt-16 xl:pt-24 flex flex-col gap-3">
-            <div className="flex items-center gap-3">
+          <header className="xl:px-24 px-6 pt-16 xl:pt-24 flex flex-col">
+            {/* Same distance to the title as the shared breadcrumbs. */}
+            <div className="flex items-center gap-3 mb-16 xl:mb-24">
               <div className="w-4 h-px bg-black/20" />
               <span className="font-anonymous text-[8px] tracking-[0.35em] uppercase text-black/30">
                 Essays &amp; thoughts
@@ -37,17 +55,17 @@ function Blog() {
             </div>
             <h2
               id="posts-heading"
-              className="font-anonymous uppercase text-black/85 leading-none"
+              className="font-anonymous uppercase text-black/85 leading-[0.9] flex items-baseline"
             >
-              <span className="font-cylburn text-[3.5rem] xl:text-[5rem] leading-[0.85]">
+              <span
+                className={`font-cylburn text-[5rem] xl:text-[9rem] leading-[0.85] ${dropCapTightening("E")}`}
+              >
                 E
               </span>
-              <span className="text-xl xl:text-3xl tracking-[0.06em]">
-                thos
-              </span>
+              <span className="text-3xl xl:text-6xl tracking-[0.04em]">thos</span>
             </h2>
           </header>
-          <Post />
+          <Post posts={posts} />
         </section>
       </div>
     </>

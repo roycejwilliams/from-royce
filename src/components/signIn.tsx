@@ -3,9 +3,9 @@ import React, { useContext, useState, useRef, type ReactNode } from "react";
 import { auth } from "../../firebase";
 import { signInWithPersistence } from "../lib/sign-in";
 import Draft from "./draft";
-import { AuthContext } from "../context/AuthContext";
+import { AuthContext, AuthProvider } from "../context/AuthContext";
 
-function SignIn({ children }: { children?: ReactNode }) {
+function SignInGate({ children }: { children?: ReactNode }) {
   const { user } = useContext(AuthContext);
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
@@ -109,6 +109,15 @@ function SignIn({ children }: { children?: ReactNode }) {
         </form>
       </div>
     </section>
+  );
+}
+
+// The auth listener (and with it Firebase) only exists on the admin pages that render SignIn.
+function SignIn({ children }: { children?: ReactNode }) {
+  return (
+    <AuthProvider>
+      <SignInGate>{children}</SignInGate>
+    </AuthProvider>
   );
 }
 

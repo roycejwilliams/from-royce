@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint src firebase.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node functions/scripts/test-calendar-slugs.cjs && node tests/detail-data.cjs && node tests/project-serialization.cjs && node tests/sign-in-persistence.cjs && node tests/project-schema.cjs && node tests/upload-image.cjs && node tests/upload-submit.cjs && node tests/database-config.cjs && node tests/database-tls-driver.cjs"
+    "test": "node functions/scripts/test-calendar-slugs.cjs && node tests/detail-data.cjs && node tests/project-serialization.cjs && node tests/sign-in-persistence.cjs && node tests/project-schema.cjs && node tests/upload-image.cjs && node tests/upload-submit.cjs && node tests/database-config.cjs && node tests/database-tls-driver.cjs && node tests/public-playlist.cjs && node tests/slug-parity.cjs && node tests/cache-headers.cjs && node tests/post-visibility.cjs"
   },
   "overrides": {
     "picomatch": "^4.0.2",
@@ -26,7 +26,6 @@
     "gsap": "^3.12.7",
     "lenis": "^1.3.23",
     "lucide-react": "^0.475.0",
-    "motion": "^12.40.0",
     "next": "15.5.24",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -37,7 +36,6 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "daisyui": "^4.12.23",
     "eslint": "^9",
     "eslint-config-next": "15.5.24",
     "npm-force-resolutions": "^0.0.10",

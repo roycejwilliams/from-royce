@@ -8,4 +8,5 @@ export type BlogPost = {
   formatted_date: string;
   formatted_time: string;
   slug: string;
+  is_private?: boolean;
 };

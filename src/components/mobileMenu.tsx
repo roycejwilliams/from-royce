@@ -33,6 +33,8 @@ const MobileMenu = ({
     const background = document.querySelector<HTMLElement>("#page-content");
     const wasInert = background?.inert ?? false;
     const frame = requestAnimationFrame(() => {
+      // Someone already Tabbed into the menu before this frame: keep their place.
+      if (menuRef.current?.contains(document.activeElement)) return;
       const target = openedWithKeyboard.current
         ? linksRef.current?.querySelector<HTMLAnchorElement>("a")
         : toggle;
@@ -59,18 +61,27 @@ const MobileMenu = ({
 
   const isActive = (href: string) => router.pathname.startsWith(href);
 
+  // No revertOnUpdate: reverting on a `menu` change would strip the open
+  // state's inline display/opacity before the close fade could run.
+  // Kill pending menu tweens so a quick close/reopen cannot hide the menu
+  // through a stale close onComplete.
   useGSAP(() => {
+    gsap.killTweensOf(menuRef.current);
     if (reduced) {
       gsap.set(menuRef.current, { opacity: menu ? 1 : 0, display: menu ? "flex" : "none" });
-      gsap.set(linksRef.current?.querySelectorAll("li") ?? [], { opacity: 1, y: 0 });
+      const items = linksRef.current?.querySelectorAll("li") ?? [];
+      gsap.killTweensOf(items);
+      gsap.set(items, { opacity: 1, y: 0 });
       return;
     }
     if (menu) {
+      // Show the overlay now (this runs in a layout effect), not on the
+      // tween's first tick, so a Tab right after opening reaches the links.
+      gsap.set(menuRef.current, { display: "flex" });
       gsap.to(menuRef.current, {
         opacity: 1,
         duration: 0.4,
         ease: "power2.out",
-        display: "flex",
       });
       gsap.fromTo(
         linksRef.current?.querySelectorAll("li") ?? [],
@@ -94,7 +105,7 @@ const MobileMenu = ({
         },
       });
     }
-  }, { dependencies: [menu, reduced], revertOnUpdate: true });
+  }, { dependencies: [menu, reduced] });
 
   return (
     <>

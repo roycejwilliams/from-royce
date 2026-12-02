@@ -1,0 +1,235 @@
+{
+  "capturedAt": "2026-12-02T18:53:51.106Z",
+  "id": "pl.u-mJy88g8szGyjKyd",
+  "attributes": {
+    "name": "Winter",
+    "url": "https://music.apple.com/us/playlist/winter/pl.u-mJy88g8szGyjKyd",
+    "artwork": {
+      "url": "https://is1-ssl.mzstatic.com/image/thumb/SG-MQ-US-001-Image000001/v4/6a/99/85/6a9985f7-22cb-17de-77e2-94eacbd48905/image/600x600bb.jpg",
+      "width": 600,
+      "height": 600
+    }
+  },
+  "relationships": {
+    "tracks": {
+      "data": [
+        {
+          "id": "1422667809",
+          "attributes": {
+            "name": "Adaptation",
+            "artistName": "The Weeknd",
+            "url": "https://music.apple.com/us/album/adaptation/1422667786?i=1422667809",
+            "artwork": {
+              "url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/f1/7f/7a/f17f7a98-1e96-b29d-2916-df7fcf63f34e/13UAAIM69533.rgb.jpg/600x600bb.jpg",
+              "width": 600,
+              "height": 600
+            },
+            "previews": [
+              {
+                "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/50/6c/b0/506cb0e9-1551-c26c-65ec-263a575043a8/mzaf_6025426991298432569.plus.aac.p.m4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "1750029502",
+          "attributes": {
+            "name": "Still Standing",
+            "artistName": "Loe Shimmy",
+            "url": "https://music.apple.com/us/album/still-standing/1750028593?i=1750029502",
+            "artwork": {
+              "url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/5d/a0/ce/5da0ce51-cff8-7aa5-edb4-b206afc21c1b/797885200631_cover.jpg/600x600bb.jpg",
+              "width": 600,
+              "height": 600
+            },
+            "previews": [
+              {
+                "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/06/80/c9/0680c957-1b9d-4c28-c248-3d8973c624b7/mzaf_3384595251240345286.plus.aac.p.m4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "1615811080",
+          "attributes": {
+            "name": "All About the Dough",
+            "artistName": "Curren$y & DJ.Fresh",
+            "url": "https://music.apple.com/us/album/all-about-the-dough/1615810860?i=1615811080",
+            "artwork": {
+              "url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/a4/33/a3/a433a37b-f2d4-9f34-52e4-4629376cd66d/4050538608366.jpg/600x600bb.jpg",
+              "width": 600,
+              "height": 600
+            },
+            "previews": [
+              {
+                "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9d/d0/fa/9dd0fa1a-ae1e-0ca0-2094-c84398747097/mzaf_12519269126834977180.plus.aac.p.m4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "6822028418",
+          "attributes": {
+            "name": "French Kiss",
+            "artistName": "Pi’erre Bourne",
+            "url": "https://music.apple.com/us/album/french-kiss/6822028025?i=6822028418",
+            "artwork": {
+              "url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/37/ae/b1/37aeb1d7-deb5-9a5c-1136-f50932c157a2/26UM1IM30210.rgb.jpg/600x600bb.jpg",
+              "width": 600,
+              "height": 600
+            },
+            "previews": [
+              {
+                "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/69/64/c5/6964c540-4d94-e4cb-9da7-4b017ce0bebf/mzaf_5050715905661129946.plus.aac.p.m4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "6775886723",
+          "attributes": {
+            "name": "Fettucini",
+            "artistName": "Caam1k & Lil Tony Official",
+            "url": "https://music.apple.com/us/album/fettucini/6775886713?i=6775886723",
+            "artwork": {
+              "url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/49/1d/e2/491de212-a258-853f-354b-e85ada474bb9/827425761725.png/600x600bb.jpg",
+              "width": 600,
+              "height": 600
+            },
+            "previews": [
+              {
+                "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/53/19/ff/5319ff34-70fd-e323-6399-581d4bd96454/mzaf_13175450188765618426.plus.aac.p.m4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "1885134374",
+          "attributes": {
+            "name": "Smoking With My Stylist",
+            "artistName": "Nipsey Hussle",
+            "url": "https://music.apple.com/us/album/smoking-with-my-stylist/1885134371?i=1885134374",
+            "artwork": {
+              "url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7b/d0/0f/7bd00f5c-4f24-c592-2aee-215726badfed/cover_199282375002.jpg/600x600bb.jpg",
+              "width": 600,
+              "height": 600
+            },
+            "previews": [
+              {
+                "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9c/a1/fb/9ca1fbd9-29ec-0205-09a8-d3a9f3e1f393/mzaf_17209287644350167014.plus.aac.p.m4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "523223738",
+          "attributes": {
+            "name": "Fantasy",
+            "artistName": "Earth, Wind & Fire",
+            "url": "https://music.apple.com/us/album/fantasy/523223736?i=523223738",
+            "artwork": {
+              "url": "https://is1-ssl.mzstatic.com/image/thumb/Features115/v4/48/e7/e5/48e7e5be-c322-26ed-1b77-feb2f56eb06b/dj.hzoxakii.jpg/600x600bb.jpg",
+              "width": 600,
+              "height": 600
+            },
+            "previews": [
+              {
+                "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a5/d8/e6/a5d8e628-4cde-80a5-a130-094bdb6162aa/mzaf_6602520248007817878.plus.aac.p.m4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "6827246552",
+          "attributes": {
+            "name": "Kamikaze Drive",
+            "artistName": "Curren$y & Harry Fraud",
+            "url": "https://music.apple.com/us/album/kamikaze-drive/6827246030?i=6827246552",
+            "artwork": {
+              "url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/22/7e/47/227e4701-5ab3-19b3-f2f6-3cf82cc31540/711641111962.jpg/600x600bb.jpg",
+              "width": 600,
+              "height": 600
+            },
+            "previews": [
+              {
+                "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5f/85/0c/5f850c17-61ee-7e12-d68c-974022e6cfde/mzaf_9498228073908241404.plus.aac.p.m4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "1722043769",
+          "attributes": {
+            "name": "Formal Invite",
+            "artistName": "Nicholas Craven & Boldy James",
+            "url": "https://music.apple.com/us/album/formal-invite/1722043759?i=1722043769",
+            "artwork": {
+              "url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/e2/b1/f5/e2b1f530-b98d-d7e6-a74b-5ee153e496c6/859781745002_cover.jpg/600x600bb.jpg",
+              "width": 600,
+              "height": 600
+            },
+            "previews": [
+              {
+                "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/48/47/59/484759e8-e6fc-f74c-646d-bf8fbc7184cd/mzaf_9473390758854174918.plus.aac.p.m4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "1440829612",
+          "attributes": {
+            "name": "Momma",
+            "artistName": "Kendrick Lamar",
+            "url": "https://music.apple.com/us/album/momma/1440828886?i=1440829612",
+            "artwork": {
+              "url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/0d/ae/61/0dae6140-d4af-d0df-eae0-3c92eb392a33/15UMGIM11922.rgb.jpg/600x600bb.jpg",
+              "width": 600,
+              "height": 600
+            },
+            "previews": [
+              {
+                "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a2/f9/51/a2f9519d-f13f-4311-6298-273fc19efe48/mzaf_1239744772620054593.plus.aac.p.m4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "6829864288",
+          "attributes": {
+            "name": "I-75",
+            "artistName": "10kdunkin",
+            "url": "https://music.apple.com/us/album/i-75/6829864287?i=6829864288",
+            "artwork": {
+              "url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/27/ed/86/27ed86ef-8161-0a42-8958-09eac41ffbd4/artwork.jpg/600x600bb.jpg",
+              "width": 600,
+              "height": 600
+            },
+            "previews": [
+              {
+                "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c3/20/f5/c320f59b-c103-e0c2-07ca-fe080a6325da/mzaf_11345524740423642748.plus.aac.p.m4a"
+              }
+            ]
+          }
+        },
+        {
+          "id": "6824447644",
+          "attributes": {
+            "name": "Love Me Bacc :(",
+            "artistName": "Baby Smoove",
+            "url": "https://music.apple.com/us/album/love-me-bacc/6824447633?i=6824447644",
+            "artwork": {
+              "url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1d/15/13/1d1513e7-30c0-8901-02d7-4d3050234ac8/859749053002_cover.jpg/600x600bb.jpg",
+              "width": 600,
+              "height": 600
+            },
+            "previews": [
+              {
+                "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/53/77/b7/5377b7ee-f1ef-ddb5-e266-4de3780946e0/mzaf_9531141046886209985.plus.aac.p.m4a"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

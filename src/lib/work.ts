@@ -1,4 +1,3 @@
-import { auth } from "../../firebase";
 import { BASE_URL } from "./api";
 import { formatProject } from "./project-format";
 import type { Project } from "./projects";
@@ -28,25 +27,3 @@ export function getOtherWork(all: Project[], slug: string, count: number): Proje
   return rest.slice(0, count);
 }
 
-export async function createWork(data: {
-  title: string;
-  descriptor: string;
-  role: string;
-  tags: string[];
-  year: string;
-  src: string;
-  liveUrl?: string | null;
-  stack?: string | null;
-  status?: string | null;
-}): Promise<Project> {
-  const token = await auth?.currentUser?.getIdToken();
-  if (!token) throw new Error("Sign in required");
-  const res = await fetch(`${BASE_URL}/api/work`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Failed to create project");
-  const raw = await res.json();
-  return formatProject(raw, 0);
-}

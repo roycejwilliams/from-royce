@@ -10,4 +10,6 @@ export type Project = {
   liveUrl?: string | null;
   stack?: string | null;
   status?: string | null;
+  // Full publish date, e.g. "December 2, 2026"; null when unknown.
+  published?: string | null;
 };

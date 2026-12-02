@@ -1,13 +1,21 @@
 import { format, parseISO } from "date-fns";
 import type { BlogPost } from "@/types";
 
+// Fallback only: the server stores the real slug (post.slug and project.slug are
+// NOT NULL). Mirrors slugForNewRecord in functions/src/lib/slug.js (toSlug, then
+// capSlug at 255 code points) so a fallback link matches the stored slug.
+// tests/slug-parity.cjs runs both over the same inputs.
+const SLUG_MAX_LENGTH = 255;
+
 export function toSlug(title: string): string {
-  return title
+  const slug = String(title ?? "")
+    .normalize("NFKC")
     .toLowerCase()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .trim();
+    .replace(/[^\p{L}\p{M}\p{N}\s-]/gu, "")
+    .trim()
+    .replace(/[\s-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return Array.from(slug).slice(0, SLUG_MAX_LENGTH).join("").replace(/-+$/, "");
 }
 
 export function formatPost(p: Record<string, unknown>): BlogPost {

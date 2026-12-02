@@ -4,7 +4,8 @@ import { storage } from "../../firebase";
 import { uploadImageForDraft } from "../lib/upload-image";
 import Upload from "./uploadImage";
 import Image from "next/image";
-import { useCreatePost } from "../hooks/api";
+import { useCreatePost } from "../hooks/admin";
+import EssayVisibility from "./essayVisibility";
 
 interface FileExtended extends File {
   url?: string;
@@ -101,7 +102,7 @@ const Draft: React.FC = () => {
   };
 
   return (
-    <div className="w-full min-h-screen flex flex-col justify-center items-center xl:px-24 px-6">
+    <div className="w-full min-h-screen flex flex-col justify-center items-center xl:px-24 px-6 py-32">
       <div className="w-full max-w-lg flex flex-col gap-8">
         {/* Header */}
         <div className="flex flex-col gap-3">
@@ -208,6 +209,8 @@ const Draft: React.FC = () => {
             </div>
           </form>
         )}
+
+        <EssayVisibility />
       </div>
     </div>
   );

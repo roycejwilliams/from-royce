@@ -1,32 +1,32 @@
 import Head from "next/head";
-import { useRouter } from "next/router";
 import ProjectDetail from "../../components/projectDetail";
-import type { GetServerSideProps } from "next";
+import type { GetStaticPaths, GetStaticProps } from "next";
 import type { Project } from "../../lib/projects";
 import { loadWorkDetail } from "../../lib/server/detail-data";
+import { LIST_REVALIDATE_SECONDS } from "../../lib/server/list-data";
 import { getAdjacentWork, getOtherWork } from "../../lib/work";
 
-type Props = { project: Project | null; projects: Project[]; loadError: boolean };
-export const getServerSideProps: GetServerSideProps<Props> = async ({ params, res }) => {
+type Props = { project: Project; projects: Project[] };
+
+// Generated on first request, then cached and revalidated like /work. Being
+// static is what lets router.prefetch() fetch the next project's data ahead of
+// a slide, so the route change never waits on the server.
+export const getStaticPaths: GetStaticPaths = async () => ({
+  paths: [],
+  fallback: "blocking",
+});
+
+export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const slug = typeof params?.slug === "string" ? params.slug : "";
-  try {
-    const data = await loadWorkDetail(slug);
-    if (!data) return { notFound: true };
-    return { props: { ...data, loadError: false } };
-  } catch {
-    res.statusCode = 503;
-    res.setHeader("Retry-After", "30");
-    return { props: { project: null, projects: [], loadError: true } };
-  }
+  // A failed API call throws: on revalidation Next keeps serving the last good
+  // page; a first-ever request for the slug gets an uncached error response.
+  const data = await loadWorkDetail(slug);
+  // Revalidated too, so a project published later stops 404ing within minutes.
+  if (!data) return { notFound: true, revalidate: LIST_REVALIDATE_SECONDS };
+  return { props: data, revalidate: LIST_REVALIDATE_SECONDS };
 };
-export default function WorkDetailPage({ project, projects, loadError }: Props) {
-  const router = useRouter();
-  if (loadError || !project) {
-    return <div className="min-h-[100svh] bg-[#f0ebe5] flex flex-col gap-4 items-center justify-center font-anonymous">
-      <p role="alert" className="text-xs text-black/65">This project is temporarily unavailable.</p>
-      <button onClick={() => router.reload()} className="text-xs underline">Try again</button>
-    </div>;
-  }
+
+export default function WorkDetailPage({ project, projects }: Props) {
   const slug = project.slug;
   const next = getAdjacentWork(projects, slug);
   const others = getOtherWork(projects, slug, 4);
@@ -51,7 +51,7 @@ export default function WorkDetailPage({ project, projects, loadError }: Props) 
         <meta name="twitter:description" content={project.descriptor} />
         <meta name="twitter:image" content="https://from-royce.com/cover.png" />
       </Head>
-      <ProjectDetail project={project} next={next} others={others} />
+      <ProjectDetail key={project.slug} project={project} next={next} others={others} />
     </>
   );
 }

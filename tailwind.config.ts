@@ -13,7 +13,7 @@ export default {
     extend: {
       fontFamily: {
         cylburn: ['Cylburn', 'cursive'],
-        anonymous: ['Anonymous Pro Minus B', 'monospace'],
+        anonymous: ['Anonymous Pro Minus', 'monospace'],
       },
       colors: {
         royce: {
@@ -28,7 +28,7 @@ export default {
       },
     },
   },
-  plugins: [
-    require("daisyui")
-  ],
+  // daisyUI removed: no daisyUI component classes are used, and light-mode
+  // screenshots of every page were pixel-identical without it.
+  plugins: [],
 } satisfies Config;

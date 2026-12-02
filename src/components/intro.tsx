@@ -125,8 +125,9 @@ function Intro() {
       cells.forEach(cell => gsap.set(cell, { opacity: cell.classList.contains("fadeOut") ? 0 : 1 }));
       return;
     }
-    // All cells start: same muted color, slightly below, invisible
-    gsap.set(cells, { opacity: 0, y: 10, color: "#c2bab3" });
+    // All cells start: same muted color, slightly below, invisible. will-change is
+    // set only while the intro runs and cleared once the last tween has finished.
+    gsap.set(cells, { opacity: 0, y: 10, color: "#c2bab3", willChange: "opacity, transform, color" });
 
     // Phase 1: all rise up and fade in together
     gsap.to(cells, {
@@ -177,6 +178,9 @@ function Intro() {
         });
       }
     });
+
+    // Longest tween: noise fade starts by resolveDelay + 0.4 and lasts 0.8s.
+    gsap.delayedCall(resolveDelay + 1.3, () => gsap.set(cells, { willChange: "auto" }));
   }, { dependencies: [reduced], revertOnUpdate: true });
 
   return (
@@ -191,7 +195,6 @@ function Intro() {
                     <td
                       key={ci}
                       className={`w-10 h-10 text-center scramble select-none${cell.fade ? " fadeOut" : ""}`}
-                      style={{ willChange: "opacity, transform, color" }}
                     >
                       {cell.char}
                     </td>

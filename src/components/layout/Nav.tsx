@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -51,28 +52,48 @@ function Nav() {
   }, [menu]);
 
   return (
-    <nav
-      className={`xl:px-24 px-8 w-full flex justify-between items-center sticky top-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? "py-3 bg-[#f0ebe5]/80 backdrop-blur-md border-b border-black/8"
-          : "py-5 bg-transparent border-b border-black/8"
-      }`}
-    >
+    // The bar keeps one layout size (py-5 + 55px logo + 1px border = 96px). The scrolled look
+    // (67px bar, 42px logo) is drawn with transforms only: the background layer
+    // slides up 29px and the content moves up 14.5px, so scrolling past the
+    // threshold never re-lays out the page. pointer-events-none lets clicks
+    // through the transparent band below the shrunken bar.
+    <nav className="xl:px-24 px-8 w-full flex justify-between items-center sticky top-0 z-50 py-5 border-b border-transparent pointer-events-none">
+      <Head>
+        {/* Nav letters (and most page headings) use Cylburn above the fold. */}
+        <link key="preload-cylburn" rel="preload" href="/Fonts/Cylburn.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </Head>
+      <div
+        aria-hidden="true"
+        className={`absolute inset-x-0 top-0 -bottom-px -z-10 border-b border-black/8 transition-[transform,background-color] duration-500 ${
+          scrolled ? "-translate-y-[29px] bg-[#f0ebe5]/80 backdrop-blur-md" : "bg-transparent"
+        }`}
+      />
+
       {/* Logo */}
-      <Link href="/portfolio" className="z-40 group">
+      <Link
+        href="/portfolio"
+        className={`z-40 group pointer-events-auto transition-transform duration-500 ${
+          scrolled ? "-translate-y-[14.5px]" : ""
+        }`}
+      >
         <Image
           src="/images/from-royce-white.png"
           alt="from royce logo"
           width={55}
           height={55}
-          className={`object-contain invert ease-in-out transition-all duration-300 group-hover:opacity-50 ${
-            scrolled ? "w-[42px] h-[42px]" : "w-[55px] h-[55px]"
+          priority
+          className={`w-[55px] h-[55px] object-contain invert ease-in-out transition-[transform,opacity] duration-300 group-hover:opacity-50 ${
+            scrolled ? "scale-[0.7636]" : ""
           }`}
         />
       </Link>
 
       {/* Desktop links */}
-      <ul className="xl:flex gap-x-10 hidden list-none p-0 m-0 z-50 items-center">
+      <ul
+        className={`xl:flex gap-x-10 hidden list-none p-0 m-0 z-50 items-center pointer-events-auto transition-transform duration-500 ${
+          scrolled ? "-translate-y-[14.5px]" : ""
+        }`}
+      >
         {LINKS.map(({ href, letter, rest }) => {
           const active = isActive(href);
           return (
@@ -113,7 +134,15 @@ function Nav() {
         }`}
       ></div>
 
-      <MobileMenu menu={menu} toggleMenu={toggleMenu} />
+      {/* display: contents keeps MobileMenu's elements as the nav's own flex items;
+          only its toggle button shifts, never the fixed full-screen menu. */}
+      <div
+        className={`contents pointer-events-auto [&>button]:transition-transform [&>button]:duration-500 ${
+          scrolled ? "[&>button]:-translate-y-[14.5px]" : ""
+        }`}
+      >
+        <MobileMenu menu={menu} toggleMenu={toggleMenu} />
+      </div>
     </nav>
   );
 }

@@ -49,7 +49,11 @@ router.get("/playlist/:id", async (req, res) => {
   const { PLAYLIST_ID, getPublicPlaylist } = require("../lib/publicPlaylist");
   if (req.params.id !== PLAYLIST_ID) return res.status(404).json({ message: "Playlist unavailable" });
   const { playlist, snapshot } = await getPublicPlaylist();
-  res.set("Cache-Control", "public, max-age=300");
+  // Edge-cache so a cold instance rarely has to refresh from Apple before
+  // answering; a fallback snapshot is cached briefly so a live list replaces it soon.
+  res.set("Cache-Control", snapshot
+    ? "public, max-age=60, s-maxage=300"
+    : "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400");
   res.json({ playlist, snapshot });
 });
 

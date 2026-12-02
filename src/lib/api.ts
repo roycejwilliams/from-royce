@@ -1,4 +1,3 @@
-import { auth } from "../../firebase";
 import { formatPost } from "./post-format";
 export { formatPost, toSlug } from "./post-format";
 import type { BlogPost } from "@/types";
@@ -24,18 +23,3 @@ export async function getPost(slug: string): Promise<BlogPost | null> {
   return formatPost(await res.json());
 }
 
-export async function createPost(data: {
-  title: string;
-  content: string;
-  image: string | null;
-}): Promise<BlogPost> {
-  const token = await auth?.currentUser?.getIdToken();
-  if (!token) throw new Error("Sign in required");
-  const res = await fetch(`${BASE_URL}/api/posts`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Failed to create post");
-  return formatPost(await res.json());
-}

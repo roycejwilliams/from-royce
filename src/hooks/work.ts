@@ -1,19 +1,14 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getAllWork, createWork } from "@/lib/work";
+import { useQuery } from "@tanstack/react-query";
+import { getAllWork } from "@/lib/work";
 import type { Project } from "@/lib/projects";
 
 export type { Project };
 
-export const useWorks = () =>
+// The /work page is statically generated with its rows; this client fetch only
+// runs when that build-time fetch failed (enabled = false otherwise).
+export const useWorks = (enabled = true) =>
   useQuery({
     queryKey: ["work"],
     queryFn: getAllWork,
+    enabled,
   });
-
-export const useCreateWork = () => {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: createWork,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["work"] }),
-  });
-};
