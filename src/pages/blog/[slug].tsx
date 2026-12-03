@@ -109,9 +109,17 @@ export default function BlogSlugPage({ post, loadError }: Props) {
 
             {/* Body */}
             <section className="show max-w-xl mx-auto">
-              <p className="whitespace-pre-line font-anonymous font-light text-xs xl:text-sm leading-[2.4] tracking-[0.06em] text-black/60">
-                {post_content}
-              </p>
+              {/* One paragraph per line of the essay, however many blank lines were
+                  typed between them, so the gaps are always the same. */}
+              <div className="font-anonymous font-light text-xs xl:text-sm leading-[2.4] tracking-[0.06em] text-black/60 [&>p+p]:mt-[2.4em]">
+                {post_content
+                  .split(/\n+/)
+                  .map((paragraph) => paragraph.trim())
+                  .filter(Boolean)
+                  .map((paragraph, i) => (
+                    <p key={i}>{paragraph}</p>
+                  ))}
+              </div>
             </section>
           </article>
         </main>
